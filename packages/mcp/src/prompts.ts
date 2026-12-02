@@ -64,15 +64,21 @@ const VUEUSE_MAP: Record<string, string> = {
   usePreferredReducedMotion: 'useReducedMotion',
 }
 
+const FindHookArgs = {
+  task: z.string().describe('What you want to do, e.g. "persist user settings across reloads" or "detect when an element scrolls into view".'),
+}
+
+const MigrateFromVueUseArgs = {
+  vueuse_name: z.string().describe('The VueUse composable name, e.g. "useStorage", "useMagicKeys".'),
+}
+
 export function registerPrompts(server: McpServer, hooks: HooksDataManager): void {
   server.registerPrompt(
     'find_hook',
     {
       title: 'Find a ReactUse hook',
       description: 'Get a focused prompt that helps the LLM recommend ReactUse hooks for a described task.',
-      argsSchema: {
-        task: z.string().describe('What you want to do, e.g. "persist user settings across reloads" or "detect when an element scrolls into view".'),
-      },
+      argsSchema: FindHookArgs,
     },
     ({ task }) => {
       const allNames = hooks.all.map(h => `- ${h.name} (${h.category}): ${h.description}`).join('\n')
@@ -106,9 +112,7 @@ export function registerPrompts(server: McpServer, hooks: HooksDataManager): voi
     {
       title: 'Migrate from VueUse',
       description: 'Map a VueUse composable to its ReactUse equivalent (if any) with migration notes.',
-      argsSchema: {
-        vueuse_name: z.string().describe('The VueUse composable name, e.g. "useStorage", "useMagicKeys".'),
-      },
+      argsSchema: MigrateFromVueUseArgs,
     },
     ({ vueuse_name }) => {
       const candidate = VUEUSE_MAP[vueuse_name]

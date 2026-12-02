@@ -4,9 +4,9 @@ import { registerPrompts } from './prompts.js'
 import { registerResources } from './resources.js'
 import { registerTools } from './tools.js'
 
-export function createServer(): McpServer {
-  const hooks = new HooksDataManager(__ALL_HOOKS__)
+export const hooksData = new HooksDataManager(__ALL_HOOKS__)
 
+export function createServer(): McpServer {
   const server = new McpServer(
     {
       name: '@reactuses/mcp',
@@ -23,9 +23,9 @@ export function createServer(): McpServer {
     },
   )
 
-  registerTools(server, hooks)
-  registerResources(server, hooks)
-  registerPrompts(server, hooks)
+  registerTools(server, hooksData)
+  registerResources(server, hooksData)
+  registerPrompts(server, hooksData)
 
   return server
 }

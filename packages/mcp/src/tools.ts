@@ -17,15 +17,38 @@ const HookDetails = HookSummary.extend({
   api: z.string().describe('Auto-generated API table (arguments, returns)'),
 })
 
+const GetHookInput = {
+  hook_name: z.string().describe('Hook name, e.g. "useToggle", "useClipboard". Case-insensitive.'),
+}
+
+const ListHooksInput = {
+  category: CategoryEnum.optional().describe('Optional category filter. One of: browser, effect, element, state, integrations.'),
+}
+
+const ListHooksOutput = {
+  total: z.number().int(),
+  category: z.string().optional(),
+  hooks: z.array(HookSummary),
+}
+
+const SearchHooksInput = {
+  query: z.string().min(1).describe('Search query (matches hook names, descriptions, and body text).'),
+  limit: z.number().int().min(1).max(50).optional().describe('Maximum number of results (default 20).'),
+}
+
+const SearchHooksOutput = {
+  query: z.string(),
+  total: z.number().int(),
+  results: z.array(HookSummary.extend({ score: z.number() })),
+}
+
 export function registerTools(server: McpServer, hooks: HooksDataManager): void {
   server.registerTool(
     'get_hook',
     {
       title: 'Get hook details',
       description: 'Fetch full documentation (description, usage example, API table) for a specific @reactuses/core React hook by name.',
-      inputSchema: {
-        hook_name: z.string().describe('Hook name, e.g. "useToggle", "useClipboard". Case-insensitive.'),
-      },
+      inputSchema: GetHookInput,
       outputSchema: HookDetails.shape,
       annotations: {
         readOnlyHint: true,
@@ -81,14 +104,8 @@ export function registerTools(server: McpServer, hooks: HooksDataManager): void 
     {
       title: 'List hooks',
       description: 'List all available @reactuses/core hooks, optionally filtered by category.',
-      inputSchema: {
-        category: CategoryEnum.optional().describe('Optional category filter. One of: browser, effect, element, state, integrations.'),
-      },
-      outputSchema: {
-        total: z.number().int(),
-        category: z.string().optional(),
-        hooks: z.array(HookSummary),
-      },
+      inputSchema: ListHooksInput,
+      outputSchema: ListHooksOutput,
       annotations: {
         readOnlyHint: true,
         idempotentHint: true,
@@ -138,15 +155,8 @@ export function registerTools(server: McpServer, hooks: HooksDataManager): void 
     {
       title: 'Search hooks',
       description: 'Search @reactuses/core hooks by name, description, or content. Results are ranked by relevance.',
-      inputSchema: {
-        query: z.string().min(1).describe('Search query (matches hook names, descriptions, and body text).'),
-        limit: z.number().int().min(1).max(50).optional().describe('Maximum number of results (default 20).'),
-      },
-      outputSchema: {
-        query: z.string(),
-        total: z.number().int(),
-        results: z.array(HookSummary.extend({ score: z.number() })),
-      },
+      inputSchema: SearchHooksInput,
+      outputSchema: SearchHooksOutput,
       annotations: {
         readOnlyHint: true,
         idempotentHint: true,

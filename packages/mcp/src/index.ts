@@ -1,9 +1,7 @@
-import { randomUUID } from 'node:crypto'
 import { createMcpExpressApp } from '@modelcontextprotocol/sdk/server/express.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
-import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js'
-import { createServer } from './server.js'
+import { createServer, hooksData } from './server.js'
 
 interface CliOptions {
   mode: 'stdio' | 'http'
@@ -74,40 +72,27 @@ async function startStdio() {
 
 async function startHttp(opts: CliOptions) {
   const app = createMcpExpressApp({ host: opts.host })
-  const transports = new Map<string, StreamableHTTPServerTransport>()
 
   app.post('/mcp', async (req, res) => {
+    const server = createServer()
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: undefined,
+      enableJsonResponse: true,
+    })
+
+    let closed = false
+    const cleanup = () => {
+      if (closed)
+        return
+      closed = true
+      void transport.close().catch(() => {})
+      void server.close().catch(() => {})
+    }
+
+    res.once('close', cleanup)
+
     try {
-      const sessionId = req.headers['mcp-session-id'] as string | undefined
-      let transport: StreamableHTTPServerTransport | undefined = sessionId ? transports.get(sessionId) : undefined
-
-      if (!transport) {
-        if (!isInitializeRequest(req.body)) {
-          res.status(400).json({
-            jsonrpc: '2.0',
-            error: { code: -32000, message: 'Bad Request: missing session for non-initialize request' },
-            id: null,
-          })
-          return
-        }
-
-        transport = new StreamableHTTPServerTransport({
-          sessionIdGenerator: () => randomUUID(),
-          enableJsonResponse: true,
-          onsessioninitialized: id => {
-            transports.set(id, transport!)
-          },
-        })
-
-        transport.onclose = () => {
-          if (transport!.sessionId)
-            transports.delete(transport!.sessionId)
-        }
-
-        const server = createServer()
-        await server.connect(transport)
-      }
-
+      await server.connect(transport)
       await transport.handleRequest(req, res, req.body)
     }
     catch (err) {
@@ -119,6 +104,7 @@ async function startHttp(opts: CliOptions) {
           id: null,
         })
       }
+      cleanup()
     }
   })
 
@@ -126,8 +112,12 @@ async function startHttp(opts: CliOptions) {
     res.status(405).set('Allow', 'POST').send('Method Not Allowed')
   })
 
+  app.delete('/mcp', (_req, res) => {
+    res.status(405).set('Allow', 'POST').send('Method Not Allowed')
+  })
+
   app.get('/healthz', (_req, res) => {
-    res.json({ ok: true, version: __PKG_VERSION__, hooks: __ALL_HOOKS__.length })
+    res.json({ ok: true, version: __PKG_VERSION__, hooks: hooksData.all.length })
   })
 
   app.listen(opts.port, opts.host, () => {

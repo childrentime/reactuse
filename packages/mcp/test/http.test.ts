@@ -64,6 +64,40 @@ describe('@reactuses/mcp over streamable HTTP', () => {
     expect(res.headers.get('allow')).toBe('POST')
   })
 
+  it('rejects DELETE /mcp with 405', async () => {
+    const res = await fetch(`http://127.0.0.1:${PORT}/mcp`, { method: 'DELETE' })
+    expect(res.status).toBe(405)
+    expect(res.headers.get('allow')).toBe('POST')
+  })
+
+  it('runs in stateless mode without issuing session IDs across repeated initialize requests', async () => {
+    const initBody = JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: {
+        protocolVersion: '2025-03-26',
+        capabilities: {},
+        clientInfo: { name: 'stateless-test', version: '0.0.0' },
+      },
+    })
+
+    for (let i = 0; i < 50; i++) {
+      const res = await fetch(`http://127.0.0.1:${PORT}/mcp`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'accept': 'application/json, text/event-stream',
+        },
+        body: initBody,
+      })
+      expect(res.status).toBe(200)
+      expect(res.headers.get('mcp-session-id')).toBeNull()
+      const payload = await res.json() as { result?: { serverInfo?: { name: string } } }
+      expect(payload.result?.serverInfo?.name).toBe('@reactuses/mcp')
+    }
+  })
+
   it('handles a tools/list round trip via HTTP', async () => {
     const { tools } = await client.listTools()
     const names = tools.map(t => t.name).sort()
@@ -78,5 +112,17 @@ describe('@reactuses/mcp over streamable HTTP', () => {
     expect(result.isError).toBeFalsy()
     const sc = result.structuredContent as { name: string }
     expect(sc.name).toBe('useClipboard')
+  })
+
+  it('handles resources/read and prompts/get via HTTP in stateless mode', async () => {
+    const resource = await client.readResource({ uri: 'reactuse://hook/useToggle' })
+    expect(resource.contents).toHaveLength(1)
+    expect(resource.contents[0]?.text).toContain('useToggle')
+
+    const prompt = await client.getPrompt({
+      name: 'migrate_from_vueuse',
+      arguments: { vueuse_name: 'useStorage' },
+    })
+    expect(prompt.messages).toHaveLength(1)
   })
 })
