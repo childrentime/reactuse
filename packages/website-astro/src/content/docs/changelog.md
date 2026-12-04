@@ -5,6 +5,10 @@ description: "Changelog for @reactuses/core — release notes and version histor
 ---
 # ChangeLog
 
+## 6.7.0(Dec 4, 2026)
+
+- feat(useClipboard): add `{ read?: boolean }` option (defaults to `true`) for write-only clipboard usage without triggering the browser's `clipboard-read` permission prompt. Setting `read: false` skips the initial clipboard read on mount and does not attach `copy`, `cut`, or `focus` listeners, while keeping `copy()` (including `execCommand` fallback) and `isSupported` working as before. Works through the `useCopyToClipboard` alias as well (#200)
+
 ## 6.6.1(Oct 29, 2026)
 
 - docs(readme): drop the "Who's Using This" section from the README that ships with the package. No code changes
