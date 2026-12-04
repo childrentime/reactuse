@@ -180,4 +180,135 @@ describe('useClipboard', () => {
     })
     expect(result.current[2]).toBe(false)
   })
+
+  describe('when read is false', () => {
+    it('does not call readText or attach copy/cut/focus listeners', async () => {
+      const readText = jest.fn().mockResolvedValue('secret clipboard text')
+      const writeText = jest.fn().mockResolvedValue(undefined)
+      const addEventListenerSpy = jest.spyOn(window, 'addEventListener')
+      const getSelection = jest
+        .spyOn(document, 'getSelection')
+        .mockReturnValue({ toString: () => 'selected text' } as Selection)
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { readText, writeText },
+      })
+
+      const { result } = renderHook(() => useClipboard({ read: false }))
+
+      await waitFor(() => {
+        expect(result.current[2]).toBe(true)
+      })
+
+      expect(readText).not.toHaveBeenCalled()
+      expect(result.current[0]).toBe('')
+
+      const registeredEvents = addEventListenerSpy.mock.calls.map(call => call[0])
+      expect(registeredEvents).not.toContain('copy')
+      expect(registeredEvents).not.toContain('cut')
+      expect(registeredEvents).not.toContain('focus')
+
+      await act(async () => {
+        window.dispatchEvent(new Event('copy'))
+        window.dispatchEvent(new Event('cut'))
+        window.dispatchEvent(new Event('focus'))
+      })
+
+      expect(readText).not.toHaveBeenCalled()
+      expect(getSelection).not.toHaveBeenCalled()
+      expect(result.current[0]).toBe('')
+    })
+
+    it('still writes to the clipboard via Clipboard API and updates text', async () => {
+      const readText = jest.fn().mockResolvedValue('existing text')
+      const writeText = jest.fn().mockResolvedValue(undefined)
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { readText, writeText },
+      })
+
+      const { result } = renderHook(() => useClipboard({ read: false }))
+
+      await act(async () => {
+        await result.current[1]('write-only text')
+      })
+
+      expect(writeText).toHaveBeenCalledWith('write-only text')
+      expect(readText).not.toHaveBeenCalled()
+      expect(result.current[0]).toBe('write-only text')
+    })
+
+    it('falls back to execCommand without triggering copy listener reads', async () => {
+      const execCommand = document.execCommand as jest.Mock
+      selectedText = 'unrelated selection'
+      const getSelection = jest
+        .spyOn(document, 'getSelection')
+        .mockReturnValue({ toString: () => selectedText } as Selection)
+
+      const { result } = renderHook(() => useClipboard({ read: false }))
+
+      await act(async () => {
+        await result.current[1]('fallback text')
+      })
+
+      expect(execCommand).toHaveBeenCalledWith('copy')
+      expect(getSelection).not.toHaveBeenCalled()
+      expect(result.current[0]).toBe('fallback text')
+    })
+
+    it('attaches and detaches read behavior when read toggles dynamically', async () => {
+      const readText = jest.fn().mockResolvedValue('clipboard text')
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { readText },
+      })
+
+      const { result, rerender } = renderHook(
+        ({ read }: { read: boolean }) => useClipboard({ read }),
+        { initialProps: { read: false } },
+      )
+
+      expect(readText).not.toHaveBeenCalled()
+      expect(result.current[0]).toBe('')
+
+      rerender({ read: true })
+
+      await waitFor(() => {
+        expect(readText).toHaveBeenCalledTimes(1)
+        expect(result.current[0]).toBe('clipboard text')
+      })
+
+      readText.mockClear()
+      readText.mockResolvedValue('updated clipboard text')
+      rerender({ read: false })
+
+      await act(async () => {
+        window.dispatchEvent(new Event('focus'))
+        window.dispatchEvent(new Event('copy'))
+        window.dispatchEvent(new Event('cut'))
+      })
+
+      expect(readText).not.toHaveBeenCalled()
+      expect(result.current[0]).toBe('clipboard text')
+    })
+
+    it('supports read: false through the useCopyToClipboard alias', async () => {
+      const readText = jest.fn().mockResolvedValue('clipboard text')
+      const writeText = jest.fn().mockResolvedValue(undefined)
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { readText, writeText },
+      })
+
+      const { result } = renderHook(() => useCopyToClipboard({ read: false }))
+
+      await act(async () => {
+        await result.current[1]('copied via alias')
+      })
+
+      expect(readText).not.toHaveBeenCalled()
+      expect(writeText).toHaveBeenCalledWith('copied via alias')
+      expect(result.current[0]).toBe('copied via alias')
+    })
+  })
 })

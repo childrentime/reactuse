@@ -19,7 +19,7 @@ description: "useClipboard 是一个 React hook，通过 Clipboard API 读取和
 
 - **SSR 安全**：在服务端渲染期间返回空字符串、复制函数和 `false`。服务端不会访问 `navigator`。
 - **浏览器支持**：`isSupported` 只表示 `navigator.clipboard` 是否可用。没有 Clipboard API 时，复制仍会尝试使用 `document.execCommand("copy")` 降级。
-- **权限**：部分浏览器需要用户授权才能访问 Clipboard API。可配合 `usePermission` 检查 `clipboard-read` 和 `clipboard-write` 的状态。
+- **权限**：部分浏览器在读取剪贴板时会弹出 `clipboard-read` 权限提示。如果只需要写入剪贴板（如“点击复制”按钮），可传入 `{ read: false }` 跳过初始化读取和 `copy`/`cut`/`focus` 事件监听，避免触发权限弹窗。也可配合 `usePermission` 检查 `clipboard-read` 和 `clipboard-write` 的状态。
 
 ## Usage
 
@@ -52,6 +52,16 @@ function Demo() {
   );
 };
 
+```
+
+### 仅写入模式（不触发权限弹窗）
+
+当你只需要将文本写入剪贴板、不希望触发浏览器的 `clipboard-read` 权限提示时，可以传入 `{ read: false }`：
+
+```tsx
+const [copiedText, copy] = useClipboard({ read: false });
+
+<button onClick={() => copy("https://reactuse.com")}>复制链接</button>
 ```
 
 %%API%%

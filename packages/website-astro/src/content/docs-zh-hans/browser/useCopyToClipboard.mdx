@@ -23,7 +23,7 @@ description: "useCopyToClipboard 是 useClipboard 的别名，使用相同的实
 
 - **SSR 安全**：在服务端渲染期间返回空字符串、复制函数和 `false`。服务端不会访问 `navigator`。
 - **浏览器支持**：`isSupported` 只表示 `navigator.clipboard` 是否可用。需要时，复制仍会降级到 `document.execCommand("copy")`。
-- **权限**：部分浏览器需要用户授权才能访问 Clipboard API。可配合 `usePermission` 检查 `clipboard-read` 和 `clipboard-write` 的状态。
+- **权限**：部分浏览器在读取剪贴板时会弹出 `clipboard-read` 权限提示。如果只需要写入剪贴板，可传入 `{ read: false }` 避免触发权限弹窗。也可配合 `usePermission` 检查 `clipboard-read` 和 `clipboard-write` 的状态。
 
 ## 用法
 

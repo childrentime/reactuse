@@ -19,7 +19,7 @@ description: "useClipboard 是一個透過 Clipboard API 讀取與寫入系統�
 
 - **SSR 安全**：在伺服器端渲染時回傳空字串、複製函式和 `false`。伺服器上不會存取 `navigator`。
 - **瀏覽器支援**：`isSupported` 只表示 `navigator.clipboard` 是否可用。沒有 Clipboard API 時，複製仍會嘗試使用 `document.execCommand("copy")` 降級。
-- **權限**：某些瀏覽器需要使用者授權才能存取 Clipboard API。可搭配 `usePermission` 檢查 `clipboard-read` 和 `clipboard-write` 狀態。
+- **權限**：某些瀏覽器在讀取剪貼簿時會跳出 `clipboard-read` 權限提示。若只需要寫入剪貼簿（例如「點擊複製」按鈕），可傳入 `{ read: false }` 略過初始化讀取與 `copy`/`cut`/`focus` 事件監聽，避免觸發權限彈窗。也可搭配 `usePermission` 檢查 `clipboard-read` 和 `clipboard-write` 狀態。
 
 ## Usage
 
@@ -52,6 +52,16 @@ function Demo() {
   );
 };
 
+```
+
+### 僅寫入模式（不觸發權限彈窗）
+
+當你只需要將文字寫入剪貼簿、不希望觸發瀏覽器的 `clipboard-read` 權限提示時，可以傳入 `{ read: false }`：
+
+```tsx
+const [copiedText, copy] = useClipboard({ read: false });
+
+<button onClick={() => copy("https://reactuse.com")}>複製連結</button>
 ```
 
 %%API%%

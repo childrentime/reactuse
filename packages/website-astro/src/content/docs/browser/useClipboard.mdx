@@ -19,7 +19,7 @@ Copy text to a user's clipboard
 
 - **SSR-safe**: Returns an empty string, a copy function, and `false` during server-side rendering. No `navigator` access occurs on the server.
 - **Browser support**: `isSupported` reports whether `navigator.clipboard` is available. Copying still falls back to `document.execCommand("copy")` in browsers without the Clipboard API.
-- **Permissions**: Some browsers require user permission for Clipboard API access. Use alongside `usePermission` to check `clipboard-read` and `clipboard-write` status.
+- **Permissions**: Some browsers prompt for `clipboard-read` permission when reading the clipboard. Pass `{ read: false }` for write-only usage (e.g. click-to-copy buttons) to skip initial reads and `copy`/`cut`/`focus` listeners without triggering a permission prompt. Use alongside `usePermission` to check `clipboard-read` and `clipboard-write` status.
 
 ## Usage
 
@@ -52,6 +52,16 @@ function Demo() {
   );
 };
 
+```
+
+### Write-Only Mode (No Permission Prompt)
+
+Pass `{ read: false }` when you only need to copy text to the clipboard and want to avoid triggering the browser's `clipboard-read` permission prompt:
+
+```tsx
+const [copiedText, copy] = useClipboard({ read: false });
+
+<button onClick={() => copy("https://reactuse.com")}>Copy link</button>
 ```
 
 %%API%%

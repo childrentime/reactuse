@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useEventListener } from '../useEventListener'
+import { useLatest } from '../useLatest'
 import { defaultDocument, defaultWindow } from '../utils/browser'
 import { useSupported } from '../useSupported'
 import type { UseClipboard } from './interface'
+
+const noopTarget = (): null => null
 
 function copyWithExecCommand(txt: string): void {
   const doc = defaultDocument
@@ -30,18 +33,24 @@ function copyWithExecCommand(txt: string): void {
   }
 }
 
-export const useClipboard: UseClipboard = (): readonly [
+export const useClipboard: UseClipboard = (options): readonly [
   string,
   (txt: string) => Promise<void>,
   boolean,
 ] => {
+  const { read = true } = options ?? {}
   const [text, setText] = useState('')
+  const readRef = useLatest(read)
   const isSupported = useSupported(
     () => !!defaultWindow?.navigator?.clipboard,
     true,
   )
 
   const updateText = useCallback(async (): Promise<boolean> => {
+    if (!readRef.current) {
+      return false
+    }
+
     // Check if document is focused before attempting to read clipboard
     if (!defaultDocument || defaultDocument.hasFocus?.() === false) {
       return false
@@ -54,6 +63,9 @@ export const useClipboard: UseClipboard = (): readonly [
 
     try {
       const value = await clipboard.readText()
+      if (!readRef.current) {
+        return false
+      }
       setText(value)
       return true
     }
@@ -62,22 +74,27 @@ export const useClipboard: UseClipboard = (): readonly [
       console.warn('Failed to read clipboard:', error)
       return false
     }
-  }, [])
+  }, [readRef])
 
   const updateTextFromEvent = useCallback(() => {
+    if (!readRef.current) {
+      return
+    }
     // Read selection before an async clipboard read or cut can clear it.
     const selected = defaultDocument?.getSelection?.()?.toString() ?? ''
     void updateText().then(ok => {
-      if (!ok && selected)
+      if (readRef.current && !ok && selected)
         setText(selected)
     })
-  }, [updateText])
+  }, [readRef, updateText])
 
-  useEventListener('copy', updateTextFromEvent)
-  useEventListener('cut', updateTextFromEvent)
+  const listenerTarget = read ? defaultWindow : noopTarget
+
+  useEventListener('copy', updateTextFromEvent, listenerTarget)
+  useEventListener('cut', updateTextFromEvent, listenerTarget)
 
   // Also listen for focus events to update clipboard when window regains focus
-  useEventListener('focus', updateText, defaultWindow)
+  useEventListener('focus', updateText, listenerTarget)
 
   const copy = useCallback(async (txt: string) => {
     setText(txt)
@@ -103,8 +120,11 @@ export const useClipboard: UseClipboard = (): readonly [
   }, [])
 
   useEffect(() => {
+    if (!read) {
+      return
+    }
     updateText()
-  }, [updateText])
+  }, [read, updateText])
 
   return [text, copy, isSupported] as const
 }

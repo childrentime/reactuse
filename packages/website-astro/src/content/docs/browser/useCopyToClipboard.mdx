@@ -23,7 +23,7 @@ Copy text to a user's clipboard.
 
 - **SSR-safe**: Returns an empty string, a copy function, and `false` during server-side rendering. No `navigator` access occurs on the server.
 - **Browser support**: `isSupported` reports whether `navigator.clipboard` is available. Copying still falls back to `document.execCommand("copy")` when needed.
-- **Permissions**: Some browsers require user permission for Clipboard API access. Use alongside `usePermission` to check `clipboard-read` and `clipboard-write` status.
+- **Permissions**: Some browsers prompt for `clipboard-read` permission when reading the clipboard. Pass `{ read: false }` for write-only usage without triggering a permission prompt. Use alongside `usePermission` to check `clipboard-read` and `clipboard-write` status.
 
 ## Usage
 
