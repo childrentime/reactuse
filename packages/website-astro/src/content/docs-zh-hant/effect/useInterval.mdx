@@ -5,9 +5,9 @@ description: "useInterval 是一個 React hook，提供宣告式的 setInterval 
 ---
 # useInterval
 
-計時器。你可以通過傳遞 `controls` 參數來手動控制計時器。
+一個宣告式的計時器 Hook。
 
-`useInterval` 提供了一個宣告式的 `setInterval` 封裝。它接受一個回呼函式和間隔時間（毫秒），回傳可暫停和恢復計時器的控制項。當間隔時間變更時計時器會自動重置，卸載時自動清理。
+`useInterval` 提供了一個宣告式的 `setInterval` 封裝。它接受一個回呼函式和間隔時間（毫秒），回傳可暫停和恢復計時器的控制項。元件卸載時會自動清除計時器。
 
 ### 使用場景
 
@@ -18,7 +18,9 @@ description: "useInterval 是一個 React hook，提供宣告式的 setInterval 
 ### 注意事項
 
 - **SSR 安全**：在伺服器端渲染時為空操作。伺服器上不會設定計時器。
-- **動態間隔**：間隔時間可以在渲染之間變更，計時器會自動重置。傳入 `null` 可暫停計時器。
+- 在**自動模式**下，計時器預設會自動啟動。將 `delay` 設為 `null` 可暫停。
+- 傳入 `{ controls: true }` 可進入**手動模式**。呼叫 `resume()` 啟動計時器，呼叫 `pause()` 暫停。
+- 當 **`immediate` 為 `true`** 且 `delay` 不為 `null` 時，Hook 會在 effect 執行時呼叫回呼函式，手動模式也是如此。呼叫 `resume()` 後，第一次定時回呼會在指定的延遲後執行。
 - **相關 hooks**：另請參閱 `useTimeout` 和 `useTimeoutFn` 用於一次性延遲，以及 `useRafFn` 用於基於 `requestAnimationFrame` 的迴圈。
 
 ## Usage

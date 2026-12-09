@@ -5,7 +5,7 @@ description: "useInterval 是一个 React hook，提供声明式的 setInterval�
 ---
 # useInterval
 
-计时器。你可以通过传递 `controls` 参数来手动控制计时器。
+一个声明式的定时器 Hook。
 
 `useInterval` 以声明式的 React API 封装了 `setInterval`。它接受一个回调、一个以毫秒为单位的延迟（或 `null` 暂停）和一个可选的选项对象。它返回一个 `Pausable` 对象，包含 `isActive`、`pause` 和 `resume` 方法用于手动控制。回调始终引用最新的闭包而不重置定时器。
 
@@ -17,8 +17,9 @@ description: "useInterval 是一个 React hook，提供声明式的 setInterval�
 
 ### 注意事项
 
-- **暂停/恢复**：将 `delay` 设为 `null` 暂停定时器，或使用返回的 `pause()`/`resume()` 方法进行命令式控制。
-- **立即选项**：传入 `{ immediate: true }` 可在启动时立即执行回调，然后在每个间隔后再执行。
+- 在**自动模式**下，定时器默认自动启动。将 `delay` 设为 `null` 可暂停。
+- 传入 `{ controls: true }` 可进入**手动模式**。调用 `resume()` 启动定时器，调用 `pause()` 暂停。
+- 当 **`immediate` 为 `true`** 且 `delay` 不为 `null` 时，Hook 会在 effect 执行时调用回调，手动模式也是如此。调用 `resume()` 后，首次定时回调会在指定的延迟后执行。
 - 定时器在组件卸载时自动清除。参见 `useTimeout` 了解单次延迟执行，以及 `useRafFn` 了解基于帧的动画循环。
 
 ## Usage
