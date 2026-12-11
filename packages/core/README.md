@@ -32,20 +32,27 @@ Sponsoring ReactUse puts your product in front of the React developers who insta
 
 <table align="center">
   <tr>
-    <td align="center" width="280">
+    <td align="center" width="320">
       <a href="https://apps.apple.com/app/id6760214754"><img src="https://cenno.app/icons/icon-192.png" alt="Cenno — expense tracking for iPhone and iPad" width="80"></a><br>
       <a href="https://cenno.app/"><b>Cenno</b></a><br>
       <sub>Expense tracking for iPhone &amp; iPad — no account, no server, no ads. Free on the App Store.</sub>
     </td>
-    <td align="center" width="280">
+    <td align="center" width="320">
       <a href="https://apps.apple.com/app/id6803985536"><img src="https://hintlib.com/icons/apple-touch-icon.png" alt="Unscript — English speaking practice for iPhone" width="80"></a><br>
       <a href="https://hintlib.com/"><b>Unscript</b></a><br>
       <sub>English speaking practice for iPhone — say one real dialogue four times, with less of the script each time. Speech stays on your phone. Free on the App Store.</sub>
     </td>
-    <td align="center" width="280">
+  </tr>
+  <tr>
+    <td align="center" width="320">
       <a href="https://apps.apple.com/app/id6812938877"><img src="https://fogaway.pages.dev/icons/apple-touch-icon.png" alt="FogAway — fog-of-war exploration map for iPhone" width="80"></a><br>
       <a href="https://fogaway.pages.dev/"><b>FogAway</b></a><br>
       <sub>Uncover the places you explore, record your routes, and revisit each day. Tracks stay on your phone. Available on the App Store.</sub>
+    </td>
+    <td align="center" width="320">
+      <a href="https://apps.apple.com/app/id6831279998"><img src="https://raw.githubusercontent.com/childrentime/childrentime/main/assets/wordloom.jpg" alt="Wordloom — English vocabulary practice for iPhone and Web" width="80"></a><br>
+      <a href="https://wordloom-app.pages.dev/"><b>Wordloom</b></a><br>
+      <sub>English vocabulary practice for iPhone &amp; Web — master words through sight spelling, audio dictation, and meaning recall with UK &amp; US audio. Available on the App Store.</sub>
     </td>
   </tr>
 </table>

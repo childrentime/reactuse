@@ -33,20 +33,27 @@ ReactUse 免费、以 Unlicense 释入公有领域，由维护者利用业余时
 
 <table align="center">
   <tr>
-    <td align="center" width="280">
+    <td align="center" width="320">
       <a href="https://apps.apple.com/app/id6760214754"><img src="https://cenno.app/icons/icon-192.png" alt="账本本 Cenno——iPhone 与 iPad 记账" width="80"></a><br>
       <a href="https://cenno.app/zh/"><b>账本本 Cenno</b></a><br>
       <sub>iPhone 与 iPad 记账——没有账号、没有服务器、没有广告。App Store 免费下载。</sub>
     </td>
-    <td align="center" width="280">
+    <td align="center" width="320">
       <a href="https://apps.apple.com/app/id6803985536"><img src="https://hintlib.com/icons/apple-touch-icon.png" alt="Unscript 脱稿——英语口语练习" width="80"></a><br>
       <a href="https://hintlib.com/zh/"><b>Unscript 脱稿</b></a><br>
       <sub>iPhone 英语口语练习——同一段对话练四遍，台词一次比一次少。语音识别不出手机。App Store 免费下载。</sub>
     </td>
-    <td align="center" width="280">
+  </tr>
+  <tr>
+    <td align="center" width="320">
       <a href="https://apps.apple.com/app/id6812938877"><img src="https://fogaway.pages.dev/icons/apple-touch-icon.png" alt="拨雾 FogAway——iPhone 迷雾探索地图" width="80"></a><br>
       <a href="https://fogaway.pages.dev/zh/"><b>拨雾 FogAway</b></a><br>
       <sub>走过的地方从迷雾中揭开，自动记录路线，回看每天的足迹。轨迹保存在手机本地。已上架 App Store。</sub>
+    </td>
+    <td align="center" width="320">
+      <a href="https://apps.apple.com/app/id6831279998"><img src="https://raw.githubusercontent.com/childrentime/childrentime/main/assets/wordloom.jpg" alt="Wordloom——英语单词拼写与主动回忆练习" width="80"></a><br>
+      <a href="https://wordloom-app.pages.dev/"><b>Wordloom</b></a><br>
+      <sub>iPhone 与网页端英语单词练习——以看词拼写、听音拼写和词义回忆练熟单词，结合双语例句与英美发音。已上架 App Store。</sub>
     </td>
   </tr>
 </table>
