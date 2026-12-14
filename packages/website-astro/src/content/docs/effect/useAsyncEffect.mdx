@@ -1,13 +1,13 @@
 ---
 title: useAsyncEffect – Effect Hook Usage & Examples
 sidebar_label: useAsyncEffect
-description: "useAsyncEffect is a React hook that brings async and await support to useEffect — run async effects with an optional async cleanup, safe against unmount."
+description: "useAsyncEffect brings async and await support to useEffect with an optional cleanup callback."
 ---
 # useAsyncEffect
 
 React useEffect with async await support. Note it don't support generator function
 
-`useAsyncEffect` wraps React's `useEffect` to allow async/await syntax directly inside the effect callback. It accepts an async effect function, an optional async cleanup function, and a dependency list. The hook guards against state updates after unmount by checking the component's mounted status before running the effect.
+`useAsyncEffect` wraps React's `useEffect` to allow async/await syntax directly inside the effect callback. Pass the optional cleanup function as the second argument and the dependency list as the third.
 
 ### When to Use
 
@@ -18,25 +18,30 @@ React useEffect with async await support. Note it don't support generator functi
 ### Notes
 
 - **No generator support**: Only `async` functions and plain functions are supported; generator functions are not handled.
-- **Unmount safety**: Internally uses `useMountedState` to skip execution if the component has already unmounted, preventing "state update on unmounted component" warnings.
-- The cleanup function runs synchronously when the effect re-fires or the component unmounts, matching standard `useEffect` cleanup behavior.
+- An async operation can finish after cleanup. Use cleanup to cancel pending work or mark the result as stale before it updates state.
+- The hook calls cleanup when dependencies change or the component unmounts. React can continue while a promise returned by cleanup is pending.
 
 ## Usage
 
 ```tsx live
 function Demo() {
   const [data, setData] = useState(0);
+  const activeRequest = useRef<AbortController | null>(null);
 
   useAsyncEffect(
     async () => {
+      const request = new AbortController();
+      activeRequest.current = request;
       const result = await new Promise<number>((resolve) => {
         setTimeout(() => {
           resolve(200);
         }, 5000);
       });
-      setData(result);
+      if (!request.signal.aborted) {
+        setData(result);
+      }
     },
-    () => {},
+    () => activeRequest.current?.abort(),
     [],
   );
   return <div>data: {data}</div>;

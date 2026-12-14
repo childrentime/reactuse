@@ -1,14 +1,14 @@
 ---
 title: useAsyncEffect 用法与示例
 sidebar_label: useAsyncEffect
-description: "useAsyncEffect 是一个为 useEffect 带来 async/await 支持的 React hook，可运行异步 effect 并支持可选的异步清理，且对组件卸载安全。"
+description: "useAsyncEffect 为 useEffect 提供 async/await 支持，并可接收可选的清理函数。"
 ---
 # useAsyncEffect
 
 支持 Promise 的 React useEffect。
 
 
-`useAsyncEffect` 封装了 React 的 `useEffect`，允许直接在 effect 回调内使用 async/await 语法。它接受一个异步 effect 函数、一个可选的异步清理函数和依赖列表。该 hook 通过在运行 effect 前检查组件的挂载状态来防止卸载后的状态更新。
+`useAsyncEffect` 封装了 React 的 `useEffect`，允许直接在 effect 回调内使用 async/await 语法。可选的清理函数作为第二个参数传入，依赖列表作为第三个参数传入。
 
 ### 使用场景
 
@@ -19,8 +19,8 @@ description: "useAsyncEffect 是一个为 useEffect 带来 async/await 支持的
 ### 注意事项
 
 - **不支持生成器**：仅支持 `async` 函数和普通函数；不处理生成器函数。
-- **卸载安全**：内部使用 `useMountedState` 在组件已卸载时跳过执行，防止"在未挂载组件上更新状态"的警告。
-- 清理函数在 effect 重新触发或组件卸载时同步运行，与标准 `useEffect` 清理行为一致。
+- 异步操作可能在清理后才完成。可以在清理时取消未完成的操作，或在更新状态前忽略已失效的结果。
+- 依赖变化或组件卸载时，Hook 会调用清理函数。若清理函数返回 Promise，React 可以在该 Promise 完成前继续执行。
 
 ## Usage
 
@@ -28,17 +28,22 @@ description: "useAsyncEffect 是一个为 useEffect 带来 async/await 支持的
 
 function Demo() {
   const [data, setData] = useState(0);
+  const activeRequest = useRef<AbortController | null>(null);
 
   useAsyncEffect(
     async () => {
+      const request = new AbortController();
+      activeRequest.current = request;
       const result = await new Promise<number>((resolve) => {
         setTimeout(() => {
           resolve(200);
         }, 5000);
       });
-      setData(result);
+      if (!request.signal.aborted) {
+        setData(result);
+      }
     },
-    () => {},
+    () => activeRequest.current?.abort(),
     [],
   );
   return <div>数据: {data}</div>;

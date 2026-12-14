@@ -1,14 +1,14 @@
 ---
 title: useAsyncEffect 用法與示例
 sidebar_label: useAsyncEffect
-description: "useAsyncEffect 是一個為 useEffect 帶來 async 與 await 支援的 React hook，可執行非同步 effect 並提供可選的非同步清理，且在卸載時保持安全。"
+description: "useAsyncEffect 為 useEffect 提供 async/await 支援，並可接收選用的清理函式。"
 ---
 # useAsyncEffect
 
 支持 Promise 的 React useEffect。
 
 
-`useAsyncEffect` 是 React `useEffect` 的非同步版本，允許你在 effect 回呼中直接使用 `async/await`。它接受一個非同步函式和依賴陣列，在內部處理非同步函式的生命週期。支援清理函式和中止信號。
+`useAsyncEffect` 封裝 React 的 `useEffect`，讓你能在 effect 回呼中直接使用 `async/await`。選用的清理函式是第二個參數，依賴陣列是第三個參數。
 
 ### 使用場景
 
@@ -19,7 +19,8 @@ description: "useAsyncEffect 是一個為 useEffect 帶來 async 與 await 支�
 ### 注意事項
 
 - **SSR 安全**：行為與標準 `useEffect` 相同——在伺服器端渲染時不執行。
-- **清理**：支援回傳清理函式。非同步函式的結果如果是函式，將作為清理函式使用。
+- 非同步操作可能在清理後才完成。可以在清理時取消未完成的操作，或在更新狀態前忽略已失效的結果。
+- 依賴變更或元件卸載時，Hook 會呼叫清理函式。若清理函式回傳 Promise，React 可以在該 Promise 完成前繼續執行。
 - **相關 hooks**：另請參閱 `useMount` 用於僅在掛載時執行的邏輯，以及 `useUpdateEffect` 用於跳過初始渲染的 effect。
 
 ## Usage
@@ -28,17 +29,22 @@ description: "useAsyncEffect 是一個為 useEffect 帶來 async 與 await 支�
 
 function Demo() {
   const [data, setData] = useState(0);
+  const activeRequest = useRef<AbortController | null>(null);
 
   useAsyncEffect(
     async () => {
+      const request = new AbortController();
+      activeRequest.current = request;
       const result = await new Promise<number>((resolve) => {
         setTimeout(() => {
           resolve(200);
         }, 5000);
       });
-      setData(result);
+      if (!request.signal.aborted) {
+        setData(result);
+      }
     },
-    () => {},
+    () => activeRequest.current?.abort(),
     [],
   );
   return <div>數據：{data}</div>;
