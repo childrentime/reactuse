@@ -362,8 +362,14 @@ function getPropertySchema(
     // Deeply analyze nested types
     dumpNestedTypes(declaration, nestedTypeList, parsedNestedTypeSet)
 
+    // Print multiline types before flattening so newline-separated members keep their separators.
+    const typeNode = Node.isPropertySignature(declaration) ? declaration.getTypeNode() : undefined
+    const displayType = typeNode && /[\r\n]/.test(extract.type)
+      ? typeNode.print({ removeComments: true })
+      : extract.type
+
     const typeWithLink = getDisplayTypeWithLink(
-      extract.type,
+      displayType,
       nestedTypeList,
       parsedNestedTypeSet,
       linkFormatter,
