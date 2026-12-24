@@ -40,14 +40,10 @@ Object {
             "value": "{}",
           },
         ],
-        "type": "[InnerProps](#InnerProps)",
+        "type": "[InnerProps](#innerprops)",
       },
     ],
     "tags": Array [
-      Object {
-        "name": "title",
-        "value": "A",
-      },
       Object {
         "name": "zh",
         "value": "这是接口描述。",
@@ -118,12 +114,7 @@ Object {
         "type": "string \\\\| string[]",
       },
     ],
-    "tags": Array [
-      Object {
-        "name": "title",
-        "value": "A",
-      },
-    ],
+    "tags": Array [],
   },
 }
 `;
@@ -164,10 +155,6 @@ Object {
       },
     ],
     "tags": Array [
-      Object {
-        "name": "title",
-        "value": "A",
-      },
       Object {
         "name": "zh",
         "value": "这是接口描述。",
@@ -236,7 +223,7 @@ Object {
             "value": "Callback function",
           },
         ],
-        "type": "(option: [Option](#Option)) => void",
+        "type": "(option: [Option](#option)) => void",
       },
       Object {
         "isOptional": true,
@@ -271,10 +258,6 @@ Object {
     ],
     "tags": Array [
       Object {
-        "name": "title",
-        "value": "Alert",
-      },
-      Object {
         "name": "zh",
         "value": "向用户显示警告的信息时，通过警告提示，展现需要关注的信息。",
       },
@@ -285,10 +268,10 @@ Object {
     ],
   },
   "Option": Object {
-    "data": "export type Option = {
+    "data": "export interface Option {
   a: string;
   b: string;
-};
+}
 ",
     "isNestedType": true,
     "tags": Array [
@@ -381,7 +364,7 @@ Object {
             "value": "Callback function",
           },
         ],
-        "type": "(option: [Option](#Option)) => void",
+        "type": "(option: [Option](#option)) => void",
       },
       Object {
         "isOptional": true,
@@ -414,12 +397,7 @@ Object {
         "type": "boolean \\\\| string",
       },
     ],
-    "tags": Array [
-      Object {
-        "name": "title",
-        "value": "Test",
-      },
-    ],
+    "tags": Array [],
   },
 }
 `;
@@ -464,10 +442,6 @@ Object {
     "returns": "number",
     "tags": Array [
       Object {
-        "name": "title",
-        "value": "Add",
-      },
-      Object {
         "name": "en",
         "value": "Add two numbers",
       },
@@ -486,10 +460,10 @@ Object {
     ],
   },
   "ButtonType": Object {
-    "data": "type ButtonType = {
+    "data": "interface ButtonType {
   size?: 'mini' | 'large' | 'default';
   color?: string;
-};
+}
 ",
     "isNestedType": true,
     "tags": Array [
@@ -541,10 +515,6 @@ Object {
     "returns": "number",
     "tags": Array [
       Object {
-        "name": "title",
-        "value": "Plus",
-      },
-      Object {
         "name": "zh",
         "value": "两数相乘",
       },
@@ -565,16 +535,11 @@ Object {
         "isOptional": false,
         "name": "buttonProps",
         "tags": Array [],
-        "type": "Partial&lt;[ButtonType](#ButtonType)&gt;",
+        "type": "Partial&lt;[ButtonType](#buttontype)&gt;",
       },
     ],
-    "returns": "any",
-    "tags": Array [
-      Object {
-        "name": "title",
-        "value": "function with nest type",
-      },
-    ],
+    "returns": "null",
+    "tags": Array [],
   },
 }
 `;
@@ -755,10 +720,6 @@ Object {
     ],
     "tags": Array [
       Object {
-        "name": "title",
-        "value": "A",
-      },
-      Object {
         "name": "zh",
         "value": "这是接口描述。",
       },
@@ -880,12 +841,12 @@ Object {
     ],
   },
   "TreeDataType": Object {
-    "data": "export type TreeDataType = {
+    "data": "export interface TreeDataType {
   key?: string;
   _index?: number;
   children: TreeDataType[];
   loadMore: (data: TreeDataType) => void;
-};
+}
 ",
     "isNestedType": true,
     "tags": Array [
@@ -1045,10 +1006,6 @@ Object {
     ],
     "tags": Array [
       Object {
-        "name": "title",
-        "value": "Button",
-      },
-      Object {
         "name": "zh",
         "value": "按钮",
       },
@@ -1070,7 +1027,7 @@ Object {
 |参数名|描述|类型|默认值|版本|
 |---|---|---|---|---|
 |action|自定义操作项|ReactNode |\`-\`|2.15.0|
-|closable|是否可以关闭|[InnerProps](#InnerProps) |\`{}\`|-|",
+|closable|是否可以关闭|[InnerProps](#innerprops) |\`{}\`|-|",
   "InnerProps": "### InnerProps
 
 \`\`\`js
@@ -1099,7 +1056,7 @@ This is interface description.
 |Property|Description|Type|DefaultValue|Version|
 |---|---|---|---|---|
 |action|this is action|ReactNode |\`-\`|2.15.0|
-|closable|Whether Alert can be closed|[InnerProps](#InnerProps) |\`{}\`|-|",
+|closable|Whether Alert can be closed|[InnerProps](#innerprops) |\`{}\`|-|",
   "InnerProps": "### InnerProps
 
 \`\`\`js
@@ -1139,10 +1096,10 @@ Object {
   "ButtonType": "### ButtonType
 
 \`\`\`js
-type ButtonType = {
+interface ButtonType {
   size?: 'mini' | 'large' | 'default';
   color?: string;
-};
+}
 \`\`\`",
   "Plus": "### Plus
 
@@ -1164,7 +1121,7 @@ type ButtonType = {
 #### Arguments
 |参数名|描述|类型|默认值|
 |---|---|---|---|
-|buttonProps|-|Partial&lt;[ButtonType](#ButtonType)&gt;  **(必填)**|-|",
+|buttonProps|-|Partial&lt;[ButtonType](#buttontype)&gt;  **(必填)**|-|",
 }
 `;
 
@@ -1205,14 +1162,14 @@ Add two numbers
 #### Arguments
 |Argument|Description|Type|DefaultValue|
 |---|---|---|---|
-|buttonProps|-|Partial&lt;[ButtonType](#ButtonType)&gt;  **(Required)**|-|",
+|buttonProps|-|Partial&lt;[ButtonType](#buttontype)&gt;  **(Required)**|-|",
   "### ButtonType
 
 \`\`\`js
-type ButtonType = {
+interface ButtonType {
   size?: 'mini' | 'large' | 'default';
   color?: string;
-};
+}
 \`\`\`",
 ]
 `;
@@ -1253,16 +1210,16 @@ Object {
 |---|---|---|---|---|
 |action|自定义操作项|ReactElement  **(必填)**|\`-\`|2.15.0|
 |closable|是否可以关闭|{a: boolean;b: string;} |\`false\`|-|
-|callback|回调参数|(option: [Option](#Option)) => void |\`-\`|-|
+|callback|回调参数|(option: [Option](#option)) => void |\`-\`|-|
 |bb|BB|boolean |\`-\`|-|
 |animation|动画|boolean \\\\| string |\`-\`|-|",
   "Option": "### Option
 
 \`\`\`js
-export type Option = {
+export interface Option {
   a: string;
   b: string;
-};
+}
 \`\`\`",
   "Test": "### Test
 
@@ -1272,7 +1229,7 @@ export type Option = {
 |size|尺寸|string |\`-\`|-|
 |action|自定义操作项|ReactElement  **(必填)**|\`-\`|2.15.0|
 |closable|是否可以关闭|{a: boolean;b: string;} |\`false\`|-|
-|callback|回调参数|(option: [Option](#Option)) => void |\`-\`|-|
+|callback|回调参数|(option: [Option](#option)) => void |\`-\`|-|
 |bb|BB|boolean |\`-\`|-|
 |animation|动画|boolean \\\\| string |\`-\`|-|",
 }
@@ -1288,16 +1245,16 @@ Display warning information to the user. the Alert is used to display the inform
 |---|---|---|---|---|
 |action|this is action|ReactElement  **(Required)**|\`-\`|2.15.0|
 |closable|Whether Alert can be closed|{a: boolean;b: string;} |\`false\`|-|
-|callback|Callback function|(option: [Option](#Option)) => void |\`-\`|-|
+|callback|Callback function|(option: [Option](#option)) => void |\`-\`|-|
 |bb|bb|boolean |\`-\`|-|
 |animation|animation|boolean \\\\| string |\`-\`|-|",
   "Option": "### Option
 
 \`\`\`js
-export type Option = {
+export interface Option {
   a: string;
   b: string;
-};
+}
 \`\`\`",
   "Test": "### Test
 
@@ -1307,7 +1264,7 @@ export type Option = {
 |size|Size|string |\`-\`|-|
 |action|this is action|ReactElement  **(Required)**|\`-\`|2.15.0|
 |closable|Whether Alert can be closed|{a: boolean;b: string;} |\`false\`|-|
-|callback|Callback function|(option: [Option](#Option)) => void |\`-\`|-|
+|callback|Callback function|(option: [Option](#option)) => void |\`-\`|-|
 |bb|bb|boolean |\`-\`|-|
 |animation|animation|boolean \\\\| string |\`-\`|-|",
 }
@@ -1333,10 +1290,10 @@ Object {
   "ButtonType": "### ButtonType
 
 \`\`\`js
-type ButtonType = {
+interface ButtonType {
   size?: 'mini' | 'large' | 'default';
   color?: string;
-};
+}
 \`\`\`",
   "Plus": "### Plus
 
@@ -1353,12 +1310,12 @@ type ButtonType = {
   "function with nest type": "### function with nest type
 
 #### Returns
-\`any\`
+\`null\`
 
 #### Arguments
 |参数名|描述|类型|默认值|
 |---|---|---|---|
-|buttonProps|-|Partial&lt;[ButtonType](#ButtonType)&gt;  **(必填)**|-|",
+|buttonProps|-|Partial&lt;[ButtonType](#buttontype)&gt;  **(必填)**|-|",
 }
 `;
 
@@ -1394,19 +1351,19 @@ Add two numbers
   "### function with nest type
 
 #### Returns
-\`any\`
+\`null\`
 
 #### Arguments
 |Argument|Description|Type|DefaultValue|
 |---|---|---|---|
-|buttonProps|-|Partial&lt;[ButtonType](#ButtonType)&gt;  **(Required)**|-|",
+|buttonProps|-|Partial&lt;[ButtonType](#buttontype)&gt;  **(Required)**|-|",
   "### ButtonType
 
 \`\`\`js
-type ButtonType = {
+interface ButtonType {
   size?: 'mini' | 'large' | 'default';
   color?: string;
-};
+}
 \`\`\`",
 ]
 `;
@@ -1496,12 +1453,12 @@ interface SorterProps {
   "TreeDataType": "### TreeDataType
 
 \`\`\`js
-export type TreeDataType = {
+export interface TreeDataType {
   key?: string;
   _index?: number;
   children: TreeDataType[];
   loadMore: (data: TreeDataType) => void;
-};
+}
 \`\`\`",
   "TreeSelectDataType": "### TreeSelectDataType
 
@@ -1615,12 +1572,12 @@ interface SorterProps {
   "TreeDataType": "### TreeDataType
 
 \`\`\`js
-export type TreeDataType = {
+export interface TreeDataType {
   key?: string;
   _index?: number;
   children: TreeDataType[];
   loadMore: (data: TreeDataType) => void;
-};
+}
 \`\`\`",
   "TreeSelectDataType": "### TreeSelectDataType
 

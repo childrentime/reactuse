@@ -42,6 +42,27 @@ describe('generate', () => {
     expect(schema).toMatchSnapshot()
   })
 
+  it('preserves member separators in multiline property types', () => {
+    const project = new Project({ useInMemoryFileSystem: true })
+    const source = project.createSourceFile('options.ts', `
+      /** @title Example */
+      interface Example {
+        /** @en Options */
+        options?: {
+          flags: {
+            visible: boolean
+            label: string
+          }
+          count: number
+        } | null
+      }
+    `)
+    const schema = generate(source.getFilePath(), { project, sourceFilesPaths: [], escapeChars: false })
+    expect(schema).toMatchObject({
+      Example: { data: [{ name: 'options', type: '{flags: {visible: boolean;label: string;};count: number;} | null' }] },
+    })
+  })
+
   it('defaultTypeMap', () => {
     const schema = generate(pathDefaultMap, {
       sourceFilesPaths: './**/*.ts',
